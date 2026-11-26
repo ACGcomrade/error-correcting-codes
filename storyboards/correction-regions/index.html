@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Correction Regions — Extension Storyboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="storyboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">EXTENSION / STORYBOARD 02</p>
+      <h1>Correction regions</h1>
+      <div class="legend" aria-label="Visual key">
+        <span><svg class="legend-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7H25V25H7Z" fill="#567f9a"/></svg>Regular shape · valid codeword</span>
+        <span><svg class="legend-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9L25 5L28 26L9 23Z" fill="none" stroke="#505a57" stroke-width="2" stroke-linejoin="round"/></svg>Deformed shape · received word</span>
+        <span><svg class="legend-mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="11" fill="#567f9a" fill-opacity=".16" stroke="#567f9a" stroke-opacity=".6"/></svg>Colored area · correction region</span>
+      </div>
+    </header>
+    <section class="frames" id="frames" aria-label="Seven static storyboard frames"></section>
+    <details>
+      <summary>Motion notes</summary>
+      <ol id="motion-notes"></ol>
+      <p>Each shape stands for a complete word. Regular center shapes represent valid codewords; deformed shapes represent possible received words. This is a visual analogy for the article’s mapping, not a new shape-recognition code or a rule to choose the visually closest shape.</p>
+      <p>Colored regions show membership in balls for the chosen distance. Their screen positions, boundaries, and geometric distortions are schematic. Disjoint regions guarantee a unique center throughout the assumed error range; no choice is made for the shared shape in the overlap.</p>
+    </details>
+    <footer>
+      <span>Static storyboard · Seven frames</span>
+      <a href="../../animations/hamming-algebra/">Hamming Code Visualization</a>
+    </footer>
+  </main>
+</body>
+</html>

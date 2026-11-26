@@ -1,39 +1,37 @@
-# Error-Correcting Codes
+# Classical Error-Correcting Codes
 
-Tutorials and visualizations on how extra information makes errors detectable and correctable. We begin with parity checks and barcodes, then use linear algebra to construct Hamming codes and explain their limits.
+## Project Overview
 
-## Tutorials
+This project reconstructs classical error-correcting codes using algebra and geometry. It explores how their design principles can be generalized to offer new perspectives and guide further code constructions.
 
-Recommended reading order: **Why Code? → Hamming Codes**.
+## Use of Error-Correcting Codes?
 
-| No. | Tutorial | Status | Read |
-| --- | --- | --- | --- |
-| 01 | Why Code? | Available | [PDF](tutorial_why_code/tutorial_why_code.pdf) |
-| 02 | Hamming Codes: A Linear Algebra Tutorial | Available | [PDF](tutorial_Hamming_Code/tutorial_Hamming_Code.pdf) |
-| 03 | Reed–Solomon Codes | In progress | — |
+Information can be corrupted during storage or transmission. Error-correcting codes add structured redundancy that helps us detect errors and recover the intended data.
 
-## Why Code?
+**A single bit can change what happens.**
 
-This tutorial starts with Hamming's unfinished computations and builds from allowed bit strings to parity checks, repetition, and decimal check digits. It then explains UPC barcodes through run widths, framing, scan direction, and checksum calculations, ending with the question of how to design codes that detect errors or correct them.
+During a *Super Mario 64* speedrun, Mario unexpectedly warped upward. An analysis produced similar behavior by changing one bit in his stored height, although the popular cosmic-ray explanation remains unconfirmed. [Original analysis](https://www.youtube.com/watch?v=X5cwuYFUUAY).
 
-## Hamming Codes: A Linear Algebra Tutorial
+[![Watch the original Mario upwarp incident](https://img.youtube.com/vi/bhBf5crp0i8/hqdefault.jpg)](https://www.youtube.com/watch?v=bhBf5crp0i8&t=8s)
 
-This tutorial constructs Hamming codes and shows how to encode a message, locate a single flipped bit, and establish correction limits. Using linear algebra over F₂—parity-check matrices, kernels, bases, and syndromes—alongside Hamming distance and geometric diagrams, you will learn why the construction works and when decoding can fail.
+*Click the image to watch Mario suddenly warp upward in the original recording. Footage: DOTA_TeaBag, [TTC Upwarp Highlight](https://www.youtube.com/watch?v=bhBf5crp0i8).*
 
-| Topic | Core idea and mathematical tools |
-| --- | --- |
-| 1. Position Labels and Parity Checks | Construct the check matrix from binary position labels, then use kernels and rank-nullity to determine the code’s dimension and number of codewords. |
-| 2. Syndrome and Single-Error Decoding | Use matrix linearity over F₂ and standard basis vectors to show why a single flipped bit produces its position’s label as the syndrome. |
-| 3. Encoding and Choosing Check Positions | Use bases and invertible column submatrices to identify valid check positions and solve uniquely for the check bits. |
-| 4. Ambiguity, Weight, and Minimum Distance | Use syndrome collisions, Hamming weight, and linear subspace structure to explain decoding ambiguity and relate minimum distance to the smallest undetectable error. |
-| 5. Minimum Distance from the Columns of H | Relate minimum distance to the smallest linearly dependent set of check-matrix columns and prove that Hamming codes have minimum distance three. |
-| 6. Correction Radius and Hamming Balls | Use syndrome-map injectivity and weight inequalities to derive the condition d_min > 2t, then interpret guaranteed correction through disjoint Hamming balls. |
-| 7. Counting Errors and the Hamming Bound | Count errors with binomial coefficients and compare disjoint ball volumes to derive the Hamming bound and show why Hamming codes are perfect. |
-| 8. Information Bits and Correction Radius | Compare Hamming and repetition codes using dimension, minimum distance, and ball volumes to explain the tradeoff between information bits and correction radius. |
-| Appendix A. Reading the Grid Figures | Connect the grid figures to the binary hypercube using an explicit coordinate map whose Manhattan distances equal Hamming distances. |
+A glitch may not matter much in a game. However, in other important applications, we do not want errors in the information we rely on. To prevent unexpected behavior caused by memory errors, modern computers such as servers use **ECC memory**: memory with built-in error detection and correction, capable of correcting single-bit errors. [Micron's explanation](https://www.micron.com/about/micron-glossary/ecc-memory).
 
-## Try it yourself
+**Images must survive the journey through space.**
 
-- [Barcode](https://acgcomrade.github.io/error-correcting-codes/why-code.html): see how a printed pattern becomes a product identifier, and how a check digit catches a misread.
-- [QR code](https://acgcomrade.github.io/error-correcting-codes/qr-code.html): see how a square pattern becomes a message, how extra check bytes help recover damaged data, and why correction has limits.
-- [Hamming(7,4)](https://acgcomrade.github.io/error-correcting-codes/): visualize encoding and syndrome decoding, and compare single-bit correction with failures under multiple bit flips.
+Voyager 2 used Reed–Solomon codes to protect data transmitted during its Uranus and Neptune encounters. Without error correction, transmission errors could corrupt the images reaching Earth. [NASA/JPL technical report, §6.2.2](https://descanso.jpl.nasa.gov/DPSummary/Descanso4--Voyager.pdf).
+
+In an experiment, NASA sent a digital *Mona Lisa* from Earth to the Lunar Reconnaissance Orbiter. The received data contained errors and missing pixels; Reed–Solomon decoding recovered the original image. [Original paper, Fig. 5](https://ntrs.nasa.gov/api/citations/20150010734/downloads/20150010734.pdf).
+
+![Actual lunar laser communication experiment: received image before correction on the left and Reed–Solomon recovery on the right](https://upload.wikimedia.org/wikipedia/commons/e/ef/Reed%E2%80%93Solomon_error_correction_Mona_Lisa_LroLrLasercomFig4.jpg)
+
+*Left: received image before correction. Right: image recovered using Reed–Solomon coding. Credit: Xiaoli Sun / NASA Goddard. [Image source](https://commons.wikimedia.org/wiki/File:Reed%E2%80%93Solomon_error_correction_Mona_Lisa_LroLrLasercomFig4.jpg).*
+
+## Collected Works
+
+1. **[Hamming Code and How to Extend the Concept of Correction to Other Fields](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields.pdf)** — Kai Luo.
+
+   [Read the paper](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields.pdf) · [LaTeX source](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/main.tex)
+
+   [Visualization](https://acgcomrade.github.io/error-correcting-codes/hamming-algebra/) — A Hamming code animation, a Hamming distance and ball diagram, and an extension animation illustrating correction with disjoint regions.

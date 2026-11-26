@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visualize Hamming code correction, Hamming distance and balls, and the extension to disjoint correction regions.">
+  <title>Hamming Code Visualization</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="scene.js" defer></script>
+  <script src="extension-scene.js" defer></script>
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <main class="player" aria-label="Hamming code visualization">
+    <section id="hamming-player" class="animation-player" data-animation="hamming" aria-label="Hamming code animation" tabindex="0">
+    <div class="stage">
+      <h1 id="phase-title" class="phase-title">Encode the message</h1>
+      <svg id="scene" viewBox="0 0 600 360" role="img" aria-labelledby="scene-title scene-description">
+        <title id="scene-title">Hamming Code Visualization</title>
+        <desc id="scene-description">A message is encoded into a complete row of black and white balls before one bit changes. The received row stays unchanged while fixed position signatures are revealed and expanded into check rows. Their response locates the error. The ball is restored in place, then the original message is extracted vertically and gathered into a centered row.</desc>
+      </svg>
+    </div>
+    <div class="controls" role="group" aria-label="Playback controls">
+      <button id="play" type="button" class="primary">Play</button>
+      <button id="restart" type="button">Replay</button>
+      <input id="timeline" type="range" min="0" max="60" value="0" step="0.05" aria-label="Timeline">
+      <div class="time" aria-label="Playback time"><output id="elapsed">0:00</output><span aria-hidden="true"> / </span><span id="duration">1:00</span></div>
+    </div>
+    <p id="playback-status" class="sr-only" aria-live="polite"></p>
+    </section>
+    <noscript>This animation needs JavaScript enabled.</noscript>
+    <figure class="concept-figure">
+      <a href="assets/hamming-distance-and-ball.svg" target="_blank" rel="noopener" aria-label="Open the Hamming distance and ball diagram at full size">
+        <img src="assets/hamming-distance-and-ball.svg" width="1400" height="780" loading="lazy" decoding="async" alt="Hamming distance and Hamming ball. Two four-bit words differ at two highlighted positions. A radius-two ball contains the center, all four one-flip words inside, and all six two-flip words on its included boundary.">
+      </a>
+    </figure>
+    <section id="extension-player" class="animation-player extension-player" data-animation="extension" aria-label="Extension: correction regions" tabindex="0">
+      <div class="stage">
+        <h2 id="extension-phase-title" class="phase-title">A codeword and its correction region</h2>
+        <svg id="extension-scene" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="extension-scene-title extension-scene-description">
+          <title id="extension-scene-title">Extension: Correction Regions</title>
+          <desc id="extension-scene-description">Distinct regular shapes stand for valid codewords. Many deformed shapes inside circular correction regions move back to their own centers and recover the regular shape. An irregular shape in two overlapping regions has two possible codewords. The animation returns to disjoint regions for unique recovery. Shapes and regions illustrate abstract words and membership in the article's chosen metric; screen distance is schematic.</desc>
+        </svg>
+      </div>
+      <div class="controls" role="group" aria-label="Extension playback controls">
+        <button id="extension-play" type="button" class="primary">Play</button>
+        <button id="extension-restart" type="button">Replay</button>
+        <input id="extension-timeline" type="range" min="0" max="52" value="0" step="0.05" aria-label="Extension animation timeline">
+        <div class="time" aria-label="Extension playback time"><output id="extension-elapsed">0:00</output><span aria-hidden="true"> / </span><span id="extension-duration">0:52</span></div>
+      </div>
+      <p id="extension-playback-status" class="sr-only" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

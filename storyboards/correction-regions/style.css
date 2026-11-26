@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f4ef;
+  --stage: #fffefa;
+  --ink: #252a2b;
+  --muted: #606968;
+  --line: #d9ddd7;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { max-width: 1320px; margin: auto; padding: 44px 36px 28px; }
+header { margin-bottom: 32px; }
+.eyebrow { margin: 0 0 12px; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+h1 { margin: 0 0 20px; font-size: clamp(28px, 3vw, 36px); font-weight: 550; letter-spacing: -.035em; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px 28px; color: var(--muted); font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 12px; }
+.legend .legend-mark { width: 28px; height: 28px; flex: none; }
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.frame { min-width: 0; }
+.frame--opening { grid-column: 1 / -1; width: min(100%, 760px); justify-self: center; }
+.frame--wide { grid-column: 1 / -1; }
+.stage { background: var(--stage); border-radius: 12px; overflow: hidden; }
+.frame-heading { display: flex; gap: 12px; align-items: baseline; padding: 20px 24px 0; min-height: 48px; }
+.frame-number { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+h2 { margin: 0; font-size: clamp(16px, 1.5vw, 20px); font-weight: 500; line-height: 1.4; }
+svg { display: block; width: 100%; height: auto; }
+.caption { margin: 12px 8px 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+details { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 1.75; }
+summary { cursor: pointer; color: var(--ink); width: fit-content; }
+details ol { max-width: 900px; padding-left: 24px; }
+details li { margin: 12px 0; }
+details p { max-width: 900px; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 28px; color: var(--muted); font-size: 14px; }
+a { color: var(--ink); text-underline-offset: 4px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid #567f9a; outline-offset: 5px; }
+@media (max-width: 850px) {
+  main { padding: 28px 20px; }
+  .frames { grid-template-columns: 1fr; gap: 28px; }
+}
+@media print {
+  main { padding: 0; }
+  body { background: white; }
+  .frame { break-inside: avoid; }
+  details, footer { display: none; }
+}

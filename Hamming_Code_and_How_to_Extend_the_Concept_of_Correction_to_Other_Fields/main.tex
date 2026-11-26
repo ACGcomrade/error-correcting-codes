@@ -1,0 +1,895 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\hypersetup{
+  pdftitle={Hamming Code and How to Extend the Concept of Correction to Other Fields},
+  pdfauthor={Kai Luo}
+}
+
+\title{Hamming Code and How to Extend the Concept of Correction to Other Fields}
+\author{Kai Luo}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+When we sends a message, we always want the receiver can interpret the message correctly. This idea is also true for researchers conducting computational experiments. They want the computer to correctly receive the information they send. Hamming at Bell Labs was one of them.
+
+Hamming's work was motivated by the need for reliable computation.
+In his 1950 paper, he describes how relay failures could interrupt
+unattended computations even when detected, motivating the step
+from error detection to error correction~\cite[pp.~147--148]{hamming1950}.
+
+In this tutorial, we use linear algebra to construct a binary Hamming code.
+
+\section{Message}
+
+For the binary Hamming construction, we work over $\mathbb F_2=\{0,1\}$. We represent a message of length $k$ by
+\[
+m=(m_1,\ldots,m_k)^{\mathsf T}\in\mathbb F_2^k.
+\]
+
+Addition and scalar multiplication are computed over $\mathbb F_2$, so
+\[
+a+a=0
+\qquad(a\in\mathbb F_2),
+\]
+
+\[
+u+v=\mathbf0\iff u=v
+\qquad(u,v\in\mathbb F_2^k).
+\]
+
+Every binary string of length $k$ is a possible message, so changing some bits may produce another possible message. To make errors detectable, we add redundancy through an encoding map:
+\[
+E:\mathbb F_2^k\longrightarrow\mathbb F_2^n,
+\qquad
+m\longmapsto E(m).
+\]
+
+Here, $k$ is the message length, $n$ is the codeword length, and $E(m)$ is the codeword assigned to $m$.
+
+For example, adding the fixed prefix $101$ gives
+\[
+E(m)=(1,0,1,m_1,\ldots,m_k)^{\mathsf T},
+\qquad n=k+3.
+\]
+
+\[
+\text{received prefix}\ne101
+\quad\Longrightarrow\quad
+\text{an error is detected}.
+\]
+
+The sender transmits $E(m)$, but transmission may change some bits. We denote the word actually received by
+\[
+y=(y_1,\ldots,y_n)^{\mathsf T}\in\mathbb F_2^n.
+\]
+
+Thus, the transmission process is
+\[
+m\xrightarrow{E}E(m)
+\xrightarrow{\text{transmission}}y.
+\]
+
+If no bits change, $y=E(m)$; otherwise, $y\ne E(m)$.
+
+The receiver applies a decoding map to obtain an estimate of the message:
+\[
+D:\mathbb F_2^n\longrightarrow\mathbb F_2^k,
+\qquad
+y\longmapsto\widehat m=D(y).
+\]
+
+definition of domain and codomain does not show that the output of corresponding input is exactly the message we want to recover. Therefore, we define that for any pair of $D$ and $E$, they must have
+\[
+D(E(m))=m
+\quad\text{for every }m\in\mathbb{F}_2^k.
+\]
+
+or equivalently,
+\[
+D\circ E=I_{\mathbb{F}_2^k},
+\]
+
+where $I_{\mathbb{F}_2^k}$ is the identity map. 
+
+Decoding is intended to reverse encoding. For $D$ to be a two-sided inverse of $E$, both compositions $D\circ E=I_{\mathbb{F}_2^k}$  and $E\circ D=I_{\mathbb{F}_2^n}$ need to be satisfied. We already require $D\circ E=I_{\mathbb{F}_2^k}$, but does this also imply $E\circ D=I_{\mathbb{F}_2^n}$?
+
+\textbf{Note (The fixed prefix $101$).} Consider the encoding that adds the fixed prefix $101$, with $n=k+3$. Define decoding by removing the first three entries:
+\[
+E(m)=(1,0,1,m_1,\ldots,m_k)^{\mathsf T},
+\qquad
+D(y)=(y_4,\ldots,y_{k+3})^{\mathsf T}.
+\]
+
+Removing the fixed prefix $101$ from $E(m)$ recovers the message:
+\[
+D(E(m))=(m_1,\ldots,m_k)^{\mathsf T}=m
+\quad\Longrightarrow\quad
+D\circ E=I_{\mathbb F_2^k}.
+\]
+
+Reversing the order replaces the first three entries of $y$ with the fixed prefix $101$:
+\[
+E(D(y))
+=
+(1,0,1,y_4,\ldots,y_{k+3})^{\mathsf T}.
+\]
+
+Whenever $y$ does not begin with $101$, this differs from $y$. Therefore,
+\[
+D\circ E=I_{\mathbb F_2^k},
+\qquad
+E\circ D\ne I_{\mathbb F_2^{k+3}}.
+\]
+
+This example also shows that the encoding map does not need to be linear. $\qquad\square$
+
+\section{Detect and correct the bit}
+
+The fixed-prefix example above is an example of detecting errors within the encoded message. However, we are trying to find an encoding and decoding method that can both detect, locate, and correct errors as Hamming and other researchers needed. But what is error?
+
+In general, an error in the transmitted $E(m)$ is a bit flip happening at $y_j$ make $y_j = 1 \longmapsto 0$ and $y_j = 0 \longmapsto 1$, and so make $E(m) \neq y$. And to make things simple, we start from correcting a single bit error may happen in $y$.
+
+\Needspace{4\baselineskip}
+\textbf{For correction}
+
+Correction of single bit is easy, since once the position $j$  of the bit error is known, we can simply map the bit back since there is only two states in $\mathbb{F}_{2}$:
+\[
+y_j\longmapsto y_j+1
+=
+\begin{cases}
+1,&y_j=0,\\
+0,&y_j=1.
+\end{cases}
+\]
+
+\Needspace{4\baselineskip}
+\textbf{For detecting and locating an error}
+
+The remaining work is therefore to check whether there is an error and where is the error.
+
+For us to easier distinguish bits in $y$, we can assign each position $j$ a distinct nonzero binary address $h_j$, and let the zero vector for the no-error case. Thus, can tell both if there is an error and where it is
+\[
+\text{check result}
+=
+\begin{cases}
+\mathbf0,&\text{if no bit is flipped}, E(m) = y\\
+h_j,&\text{if bit }j\text{ is flipped}, E(m) \neq y
+\end{cases}
+\]
+
+For example, a seven-bit word, we can choose the three-bit addresses and list the corresponding $h_j$ of position $j$ in increasing order:
+\[
+\begin{array}{c|ccccccc}
+\text{Position }j&1&2&3&4&5&6&7\\ \hline
+\text{Address }h_j&001&010&011&100&101&110&111
+\end{array}
+\]
+Note: To convert a decimal number $N$ into its unique binary form, we express it as $N = \sum_{i=0}^{k} b_i 2^i$ where $b_i \in \{0, 1\}$. For example, $13_{10} = 1\cdot 2^3 + 1\cdot 2^2 + 0\cdot 2^1 + 1\cdot 2^0 = 1101_2$.
+
+The input of our check map is the received word $y$, and its output should be the check result defined above. If each address is represented by $r$ bits, we therefore want to find a map such that:
+\[
+H:\mathbb F_2^n\longrightarrow\mathbb F_2^r.
+\]
+
+which allows us to identify the position of a single-bit error.
+
+Assign position $j$ an $r$-bit binary address $h_j$, written with the most significant bit first:
+\[
+h_j:=
+\begin{pmatrix}
+h_{1j}\\
+h_{2j}\\
+\vdots\\
+h_{rj}
+\end{pmatrix},
+\qquad
+h_{ij}\in\mathbb F_2.
+\]
+
+Note: $j$ identifies a position in the received word, while $i$ identifies a coordinate within its address.
+
+The addresses must be distinct and nonzero, so that the zero vector represents the no-error case. Thus, we choose $r$ such that
+\[
+n\le 2^r-1.
+\]
+
+To make a change at position $j$ affect the output coordinates where $h_j$ contains a $1$, we let each position contributes  $y_jh_j$. Since $y_j$ can only be $0$ or $1$, it determines whether its address contributes:
+\[
+y_jh_j=
+\begin{cases}
+\mathbf0,&y_j=0,\\
+h_j,&y_j=1.
+\end{cases}
+\]
+
+For example, a bit $y_j$ with value $1$ contributes its address to the output; if an error flips it to $0$, then that contribution is $0$. We therefore combine these contributions by addition in $\mathbb F_2$, so that a bit flip changes the resulting sum.
+
+Placing the addresses side by side, in the same order as their corresponding input bits, gives
+\[
+M(H):=
+\begin{pmatrix}
+h_1&h_2&\cdots&h_n
+\end{pmatrix}
+=
+\begin{pmatrix}
+h_{11}&h_{12}&\cdots&h_{1n}\\
+h_{21}&h_{22}&\cdots&h_{2n}\\
+\vdots&\vdots&\ddots&\vdots\\
+h_{r1}&h_{r2}&\cdots&h_{rn}
+\end{pmatrix}.
+\]
+
+Placing $h_j$ in column $j$ also ensures that $y_j$ is multiplied by its own address:
+\[
+\underbrace{M(H)}_{r\times n}
+\underbrace{y}_{n\times1}
+=
+\sum_{j=1}^{n}y_jh_j
+\in\mathbb F_2^r.
+\]
+
+\textbf{Definition (Checking map).} Define $H$ by its matrix $M(H)$:
+\[
+\boxed{
+H(y):=M(H)y=\sum_{j=1}^{n}y_jh_j.
+}
+\]
+
+In general:
+\[
+H(y)=
+\begin{pmatrix}
+\displaystyle\sum_{j=1}^{n}h_{1j}y_j\\[4pt]
+\displaystyle\sum_{j=1}^{n}h_{2j}y_j\\
+\vdots\\
+\displaystyle\sum_{j=1}^{n}h_{rj}y_j
+\end{pmatrix}
+\]
+
+as a sum of address-vector contributions, each from corresponding input bit. 
+
+For row $i$. The entry $h_{ij}$ determines whether the input bit $y_j$ is included in this row's sum:
+\[
+h_{ij}y_j=
+\begin{cases}
+0,&h_{ij}=0,\\
+y_j,&h_{ij}=1.
+\end{cases}
+\]
+
+Thus, row $i$ of $H(y)$ sums the input bits $y_j$ with addresses have a $1$ in coordinate $i$.
+
+Define the corresponding set of positions by
+\[
+S_i:=\{j\in\{1,\ldots,n\}:h_{ij}=1\}.
+\]
+
+Then
+\[
+\boxed{
+(H(y))_i
+=
+\sum_{j=1}^{n}h_{ij}y_j
+=
+\sum_{j\in S_i}y_j,
+}
+\]
+
+and the complete output can be rewrote as:
+\[
+H(y)=
+\begin{pmatrix}
+\displaystyle\sum_{j\in S_1}y_j\\[4pt]
+\displaystyle\sum_{j\in S_2}y_j\\
+\vdots\\
+\displaystyle\sum_{j\in S_r}y_j
+\end{pmatrix}.
+\]
+
+How does the check result identify the position of a flipped bit?
+
+\Needspace{4\baselineskip}
+\textbf{Effect of a single-bit flip.}
+
+To examine how a bit flip affects the output, let $y'$ denote the receiving $y$ with position $j$  is flipped during transmission.
+\[
+y'_\ell=
+\begin{cases}
+y_j+1,&\ell=j,\\
+y_\ell,&\ell\ne j.
+\end{cases}
+\]
+
+Every unchanged position contributes the same address as before. At position $j$, the contribution changes as follows:
+\[
+\begin{cases}
+\mathbf0\longmapsto h_j,&y_j=0,\ y'_j=1,\\
+h_j\longmapsto\mathbf0,&y_j=1,\ y'_j=0.
+\end{cases}
+\]
+
+The first case adds $h_j$, while the second removes it. Over $\mathbb F_2$, these have the same effect because
+\[
+-h_j=h_j,
+\qquad
+h_j+h_j=\mathbf0.
+\]
+
+More explicitly,
+\[
+\begin{aligned}
+H(y')
+&=\sum_{\substack{\ell=1\\\ell\ne j}}^{n}y_\ell h_\ell+(y_j+1)h_j\\
+&=h_j+\sum_{\ell=1}^{n}y_\ell h_\ell\\
+&=h_j+H(y).
+\end{aligned}
+\]
+
+Therefore,
+\[
+\boxed{
+\text{only bit }j\text{ is flipped}
+\implies
+H(y')=h_j+H(y).
+}
+\qquad\square
+\]
+
+If $y=E(m)$ and the encoding is chosen so that $H(E(m))=\mathbf0$, then $H(y')=h_j+H(y)=h_j+\mathbf0=h_j$. Since the addresses are distinct, the address $h_j$ identifies the error position $j$.
+
+\textbf{Example (A flip in a seven-bit word).} Use the addresses $001,010,011,100,101,110,111$ for positions $1,\ldots,7$, respectively. Then
+\[
+M(H)=
+\begin{pmatrix}
+0&0&0&1&1&1&1\\
+0&1&1&0&0&1&1\\
+1&0&1&0&1&0&1
+\end{pmatrix},
+\]
+
+so
+\[
+H(y)=M(H)y=
+\begin{pmatrix}
+y_4+y_5+y_6+y_7\\
+y_2+y_3+y_6+y_7\\
+y_1+y_3+y_5+y_7
+\end{pmatrix}.
+\]
+
+Consider the encoded message
+\[
+E(m)=
+\begin{pmatrix}
+1&0&1&1&0&1&0
+\end{pmatrix}^{\mathsf T}.
+\]
+
+Its check result is
+\[
+H(E(m))=
+\begin{pmatrix}
+1+0+1+0\\
+0+1+1+0\\
+1+1+0+0
+\end{pmatrix}
+=
+\begin{pmatrix}
+0\\0\\0
+\end{pmatrix}.
+\]
+
+Suppose the third bit flips from $1$ to $0$, giving
+\[
+y'=
+\begin{pmatrix}
+1&0&0&1&0&1&0
+\end{pmatrix}^{\mathsf T}.
+\]
+
+The contribution at position $3$ changes from $(E(m))_3h_3=h_3$ to $y'_3h_3=\mathbf0$.
+
+Since
+\[
+h_3=
+\begin{pmatrix}
+0\\1\\1
+\end{pmatrix},
+\]
+
+position $3$ participates in the second and third checks, so removing its contribution changes those two output coordinates:
+\[
+H(y')=
+\begin{pmatrix}
+1+0+1+0\\
+0+0+1+0\\
+1+0+0+0
+\end{pmatrix}
+=
+\begin{pmatrix}
+0\\1\\1
+\end{pmatrix}.
+\]
+
+Hence,
+\[
+\boxed{
+H(y')=h_3,
+\qquad
+011_2=3,
+}
+\]
+
+which identifies the flipped position. $\square$
+
+Assume that transmission changes at most one bit of $E(m)$. If the received word $y\ne E(m)$, let $j$ denote their unique differing position.
+\[
+\boxed{
+H(E(m))=\mathbf0
+\implies
+H(y)=
+\begin{cases}
+\mathbf0,&y=E(m),\\
+h_j,&y\ne E(m).
+\end{cases}
+}
+\]
+
+This suggests that the corresponding encoding need to satisfy: every transmitted word have zero check output. We therefore need to construct an encoding map $E$ satisfying
+\[
+\boxed{
+H(E(m))=\mathbf0, 
+\forall m.
+}
+\]
+
+We can now describe the correction step of the decoding map. 
+
+For $j\in\{1,\ldots,n\}$, define
+\[
+e_j:=
+\begin{pmatrix}
+0&\cdots&\underset{j\text{-th position}}{1}&\cdots&0
+\end{pmatrix}^{\mathsf T}
+\in\mathbb F_2^n.
+\]
+
+Its $j$-th entry is $1$, and every other entry is $0$.
+
+Note: Adding $e_j$ flips only that bit, since $0+1=1$ and $1+1=0$.
+
+Assuming $H(E(m))=\mathbf0$ and at most one bit changes during transmission, define the corrected word $c$ by
+\[
+\begin{cases}
+H(y)=\mathbf0
+\ \Longrightarrow\ c:=y=E(m),\\[4pt]
+H(y)=h_j
+\ \Longrightarrow\ c:=y+e_j=E(m).
+\end{cases}
+\]
+
+Then, to recover the original message of length $k$, we need to specify which positions store the message and how the remaining positions satisfy the checks.
+
+Let $N_i$ count the bits equal to $1$ among the positions of $c$ participating in row $i$. Then
+\[
+(H(c))_i=\sum_{j\in S_i}c_j
+=
+\begin{cases}
+0,&N_i\text{ is even},\\
+1,&N_i\text{ is odd}.
+\end{cases}
+\]
+
+Note: Since $1+1=0$, an even number of ones cancels in pairs, while an odd number leaves one. Therefore, $H(c)=\mathbf0$ requires every row to contain an even number of ones among its participating bits.
+
+By the note above, one adjustable bit is enough to make a row sum zero. Since there are $r$ check rows and we want each reserved bit to affect only one row sum, we choose $r$ positions $p_1,\ldots,p_r$ such that $h_{p_i}$ has $1$ in coordinate $i$ and $0$ in every other coordinate. This allows us to adjust row $i$ independently by changing the bit at $p_i$.
+
+These reserved bits support error detection and correction and carry no independent message bits. Because each is used to make its row contain an even number of ones, we call it a \textbf{parity bit}.
+
+With $r$ positions reserved, the remaining $k=n-r$ positions, denoted by $q_1,\ldots,q_k$, store the message in order.
+\[
+c_{q_a}=m_a,\qquad a=1,\ldots,k.
+\]
+
+Let $t_i$ count the ones among the message bits included in row $i$.
+\[
+t_i:=
+\bigl|\{a\in\{1,\ldots,k\}:h_{i,q_a}=1,\ m_a=1\}\bigr|
+\]
+
+In the seven-bit example, choose parity positions $p_1=4$, $p_2=2$, and $p_3=1$. Their addresses $100,010,001$ allow us to adjust rows $1,2,3$ independently. The remaining positions $q_1=3$, $q_2=5$, $q_3=6$, and $q_4=7$ store the message.
+\[
+\begin{array}{c|ccccccc}
+\text{Position }j&1&2&3&4&5&6&7\\ \hline
+\text{Role}&p_3&p_2&q_1&p_1&q_2&q_3&q_4\\
+c_j&1&0&1&1&0&1&0
+\end{array}
+\]
+
+The message stored in these positions is
+\[
+m=(c_3,c_5,c_6,c_7)^{\mathsf T}
+=(1,0,1,0)^{\mathsf T}.
+\]
+
+Row $1$ includes message positions $5,6,7$, whose values $0,1,0$ give $t_1=1$. Row $2$ includes message positions $3,6,7$, whose values $1,1,0$ give $t_2=2$. Row $3$ includes message positions $3,5,7$, whose values $1,0,0$ give $t_3=1$.
+
+\Needspace{4\baselineskip}
+\textbf{Choosing parity bits to make each check zero.}
+
+Given the message bits, the parity bit must make the total number of ones in its row even. Therefore, it must be $0$ when $t_i$ is even and $1$ when $t_i$ is odd.
+\[
+\begin{aligned}
+c_{p_i}
+&=
+\begin{cases}
+0,&t_i\text{ is even},\\
+1,&t_i\text{ is odd}
+\end{cases}
+=\sum_{a=1}^{k}h_{i,q_a}m_a
+\\[6pt]
+\Longrightarrow\quad (H(c))_i
+&=c_{p_i}+\sum_{a=1}^{k}h_{i,q_a}m_a\\
+&=\sum_{a=1}^{k}h_{i,q_a}m_a
++\sum_{a=1}^{k}h_{i,q_a}m_a\\
+&=c_{p_i}+c_{p_i}\\
+&=0.
+\end{aligned}
+\]
+
+The two sums are equal, and adding any value to itself gives zero in $\mathbb F_2$. The same calculation holds for every row, so $H(c)=\mathbf0$, as required for every transmitted codeword. This construction applies to any finite length $n=k+r\le 2^r-1$ with the distinct nonzero addresses and reserved positions chosen above.
+
+In the seven-bit example, $(t_1,t_2,t_3)=(1,2,1)$ therefore gives
+\[
+(c_{p_1},c_{p_2},c_{p_3})
+=(c_4,c_2,c_1)
+=(1,0,1).
+\]
+
+\Needspace{4\baselineskip}
+\textbf{Recovering the original message.}
+
+Define the message extraction map $R:\mathbb F_2^n\to\mathbb F_2^k$ by reading the message positions in order. Applying it to the corrected word gives the decoding map.
+\[
+R(c):=(c_{q_1},\ldots,c_{q_k})^{\mathsf T},
+\qquad
+D(y):=R(c).
+\]
+
+With same assumption of at most one transmission error, we have
+\[
+\boxed{
+\begin{aligned}
+H(y)=\mathbf0
+&\ \Longrightarrow\ y=E(m)
+\ \Longrightarrow\ D(y)=R(y)=m,\\[4pt]
+H(y)=h_j
+&\ \Longrightarrow\ y=E(m)+e_j
+\ \Longrightarrow\ D(y)=R(y+e_j)=m.
+\end{aligned}}
+\]
+
+In the second branch, adding $e_j$ again cancels the flip because $e_j+e_j=\mathbf0$, recovering $E(m)$ before $R$ extracts the original message.
+
+The preceding construction defines the encoding map $E:\mathbb F_2^k\to\mathbb F_2^n$ by placing the message bits in their assigned positions and determining the parity bits from the corresponding check sums.
+\[
+\boxed{
+\begin{aligned}
+(E(m))_{q_a}
+&=m_a
+&&(a=1,\ldots,k),\\[4pt]
+(E(m))_{p_i}
+&=\sum_{a=1}^{k}h_{i,q_a}m_a
+&&(i=1,\ldots,r).
+\end{aligned}}
+\]
+
+Therefore, we can generalize encoding as:
+
+Let addresses listed in increasing binary order, placing the parity bits at positions $1,\allowbreak 2,\allowbreak 4,\allowbreak 8,\allowbreak\ldots,\allowbreak 2^{r-1}$, and filling the remaining positions with the message bits in order. 
+
+Since addresses are written with the most significant bit first, these parity positions are $p_r,p_{r-1},\ldots,p_1$, respectively.
+
+Using all nonzero $r$-bit addresses gives $n=2^r-1$. For $r=1,2,3,4,\ldots$, the corresponding codewords $E(m)$ have the following forms:
+\[
+\begin{array}{ccccc}
+r=1,\ n=1
+&
+r=2,\ n=3
+&
+r=3,\ n=7
+&
+r=4,\ n=15
+&
+\cdots
+\\[6pt]
+\begin{pmatrix}
+c_{p_1}
+\end{pmatrix}
+&
+\begin{pmatrix}
+c_{p_2}\\
+c_{p_1}\\
+m_1
+\end{pmatrix}
+&
+\begin{pmatrix}
+c_{p_3}\\
+c_{p_2}\\
+m_1\\
+c_{p_1}\\
+m_2\\
+m_3\\
+m_4
+\end{pmatrix}
+&
+\begin{pmatrix}
+c_{p_4}\\
+c_{p_3}\\
+m_1\\
+c_{p_2}\\
+m_2\\
+m_3\\
+m_4\\
+c_{p_1}\\
+m_5\\
+\vdots\\
+m_{11}
+\end{pmatrix}
+&
+\cdots
+\end{array}
+\]
+
+Each $c_{p_i}$ is determined by the preceding parity formula. For each $r$, we reserve the positions whose $r$-bit binary addresses contain exactly one $1$. In increasing address order, these are
+\[
+0\cdots01,\quad
+0\cdots010,\quad
+0\cdots100,\quad
+\ldots,\quad
+10\cdots0,
+\]
+
+corresponding to parity positions $p_r,p_{r-1},\ldots,p_1$. The remaining positions store the message bits in order.
+
+At this point, we have reconstructed Hamming's single-error-correcting
+code in the language of linear algebra~\cite[Secs.~3 and~7]{hamming1950}.
+
+However, this is a code used for $\mathbb F_2$. How can we extent such idea to other module fields? such as $\mathbb F_m$.
+
+We now turn to the geometric viewpoint in Hamming's
+paper~\cite[Secs.~5 and~7]{hamming1950}, using distances and balls
+to describe error correction.
+
+\subsection{Hamming distance and weight}
+
+Let $V=\mathbb F_2^n$. To measure how two words differ, we count the number of positions at which their coordinates are unequal.
+
+\textbf{Definition (Hamming distance).} For $x,y\in V$, define
+\[
+\boxed{
+d_H(x,y):=
+\bigl|\{j\in\{1,\ldots,n\}:x_j\ne y_j\}\bigr|.
+}
+\]
+
+We can also count the nonzero coordinates of a single vector.
+
+\textbf{Definition (Hamming weight).} For $v\in V$, define
+\[
+\boxed{
+\operatorname{wt}(v):=
+\bigl|\{j\in\{1,\ldots,n\}:v_j\ne0\}\bigr|.
+}
+\]
+
+Then, we define a difference vector $\delta:=y-x$. Its $j$-th coordinate is nonzero when $x_j\ne y_j$:
+\[
+\delta_j=y_j-x_j\ne0
+\iff
+x_j\ne y_j.
+\]
+
+Therefore,
+\[
+\boxed{
+d_H(x,y)=\operatorname{wt}(y-x)
+=\operatorname{wt}(\delta).
+}
+\]
+
+This allows us to compare whether two vectors are distinct and how different they are under $\mathbb F_2$.
+
+\subsection{Hamming ball and correction}
+
+Hamming distance compares two words. To collect all words within a given distance of a fixed word, we define a Hamming ball.
+
+\textbf{Definition (Hamming ball).} For a center $c\in V$ and a nonnegative integer radius $t$, define
+\[
+\boxed{
+B_V(c,t):=\{y\in V:d_H(y,c)\le t\}.
+}
+\]
+
+Thus, $B_V(c,t)$ contains exactly the words that differ from $c$ in at most $t$ coordinates. Using the relation between distance and weight, we can also write it as
+\[
+\boxed{
+B_V(c,t)
+=
+\{c+\delta:\delta\in V,\ \operatorname{wt}(\delta)\le t\}.
+}
+\]
+
+Let the transmitted codeword $E(m)$ as the center. Assume transmission changes at most $t$ coordinates. Then the received word will satisfy
+\[
+\boxed{
+y\in B_V(E(m),t)
+\iff
+d_H(E(m),y)\le t
+\iff
+\operatorname{wt}(y-E(m))\le t.
+}
+\]
+
+To correct every error pattern affecting at most $t$ coordinates, the decoder must recover $m$ from every received word in this ball. We therefore need
+\[
+\boxed{
+D(y)=m
+\qquad
+\text{for every }m\in\mathbb F_2^k
+\text{ and every }y\in B_V(E(m),t).
+}
+\]
+
+Or in other words, we need to construct a map that maps all $y \in B_V(E(m),t)$ to the center $E(m)$. Then extracting $m$ from $E(m)$.
+
+When $t=0$, the ball contains only the transmitted codeword:
+\[
+B_V(E(m),0)=\{E(m)\}.
+\]
+
+In the Hamming code, we assume that transmission changes at most one bit. Therefore, the received word lies in the Hamming ball with radius $t=1$ centered at $E(m)$:
+\[
+\boxed{
+y\in B_V(E(m),1)
+=
+\{E(m)\}
+\cup
+\{E(m)+e_j:1\le j\le n\},
+\qquad V=\mathbb F_2^n.
+}
+\]
+
+The center represents the no-error case, while each $E(m)+e_j$ represents a flip at position $j$. The decoding maps every word in this ball back to its center and uses $R$ to extract the message:
+\[
+y
+\xrightarrow{\text{correction}}
+E(m)
+\xrightarrow{R}
+m.
+\]
+
+This produces a way to design other correction codes: choose valid codewords as centers of disjoint balls, and construct a map that sends every word in each ball back to its center.
+
+\Needspace{4\baselineskip}
+\textbf{Designing codes using distances and balls}
+
+For this extension, let $\mathbb F_q$ be a finite field. The message and received word now belong to
+\[
+m\in\mathbb F_q^k,
+\qquad
+y\in V=\mathbb F_q^n.
+\]
+
+We use $E$ and $D$ for the corresponding encoding and decoding maps. We choose a distance $d$ on $V$ to describe the transmission errors being considered.
+
+For a center $c\in V$ and a radius $t\ge0$, define the corresponding ball by
+\[
+\boxed{
+B_d(c,t):=\{y\in V:d(y,c)\le t\}.
+}
+\]
+
+The choice of distance determines which received words lie within this correction range. Hamming distance gives the balls defined as above, while other distances can give different correction regions.
+
+We then assign each message a distinct codeword and use that codeword as a center to construct:
+\[
+E:\mathbb F_q^k\longrightarrow V,
+\qquad
+C:=\{E(m):m\in\mathbb F_q^k\}.
+\]
+
+For the chosen radius $t$, assume that transmission produces a received word $y$ within the ball centered at the transmitted codeword:
+\[
+y\in B_d(E(m),t).
+\]
+
+We choose the centers so that their balls are pairwise disjoint, ensuring that each received word within the assumed error range belongs to exactly one ball.
+
+We can then define a correction map that sends every word in each ball to its center:
+\[
+\boxed{
+T:\bigcup_{c\in C}B_d(c,t)\longrightarrow C,
+\qquad
+T(y):=c
+\quad\text{when }y\in B_d(c,t).
+}
+\]
+
+Because the balls are disjoint, this map assigns exactly one center to every word in its domain. In particular,
+\[
+\boxed{
+y\in B_d(E(m),t)
+\quad\Longrightarrow\quad
+T(y)=E(m).
+}
+\]
+
+After recovering $E(m)$, we apply the message-recovery map associated with our encoding:
+\[
+R:C\longrightarrow\mathbb F_q^k,
+\qquad
+R(E(m))=m.
+\]
+
+Thus, decoding on these balls is given by
+\[
+\boxed{
+D(y)=R(T(y)),
+\qquad
+y\in\bigcup_{c\in C}B_d(c,t).
+}
+\]
+
+Under the assumed transmission range, the complete process is
+\[
+m
+\xrightarrow{E}
+E(m)
+\xrightarrow{\text{transmission}}
+y\in B_d(E(m),t)
+\xrightarrow{T}
+E(m)
+\xrightarrow{R}
+m.
+\]
+
+This produces a general logic for us to design correction codes in other fields with their own distance or rules to identify differences between codewords.
+
+\section{Conclusion}
+
+Overall, this is how we can construct Hamming code by using the knowledge of linear algebra. Although it is not how Hamming construct Hamming code in his original paper, such work above produces a system that allows us to further develop Hamming code base on what we have. At the same time, using such idea, we better generalize the geometric concepts, Hamming distance and Hamming ball, to help us to construct other correction codes over the desired field. 
+
+Thank you for taking the time to read my work. I hope it gave you some new insights.
+
+Kai Luo
+
+\begin{thebibliography}{9}
+
+\bibitem{hamming1950}
+R.~W.~Hamming,
+``Error Detecting and Error Correcting Codes,''
+\emph{Bell System Technical Journal},
+vol.~29, no.~2, pp.~147--160, April 1950.
+\href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}
+{doi:10.1002/j.1538-7305.1950.tb00463.x}.
+
+\end{thebibliography}
+
+\end{document}

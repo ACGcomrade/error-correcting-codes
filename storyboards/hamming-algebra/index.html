@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamming code · Storyboard</title>
+<style>
+  :root { color-scheme: light; --paper:#f5f4ef; --surface:#fffefa; --ink:#252a2b; --muted:#606968; --line:#d6ddda; --black:#141414; --white:#fff; --signature:#545e60; --wash:#ecefed; --amber:#a56324; --amber-wash:#fbf0dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:1320px; margin:auto; padding:48px 40px 32px; }
+  header { margin-bottom:32px; }
+  .eyebrow { font-size:12px; letter-spacing:.14em; color:var(--muted); margin:0 0 12px; }
+  h1 { font-size:32px; font-weight:550; letter-spacing:-.04em; margin:0 0 12px; }
+  .frames { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 28px; }
+  article { min-width:0; }
+  .frame-heading { display:flex; align-items:baseline; gap:12px; margin-bottom:12px; }
+  .number { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  h2 { font-size:17px; font-weight:550; margin:0; }
+  .stage { background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  svg { display:block; width:100%; height:auto; }
+  details { margin-top:40px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:13px; }
+  summary { cursor:pointer; width:fit-content; padding:4px 0; }
+  details ol { line-height:1.9; padding-left:22px; max-width:850px; }
+  details li { margin:10px 0; }
+  footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:24px; color:var(--muted); font-size:12px; }
+  a { color:var(--ink); text-underline-offset:3px; }
+  @media (max-width:850px) { main { padding:30px 20px; } .frames { grid-template-columns:1fr; gap:28px; } h1 { font-size:27px; } }
+  @media (max-width:400px) { main { padding:24px 12px; } h1 { font-size:25px; } }
+  @media print { body { background:white; } main { padding:0; } article { break-inside:avoid; } details { display:none; } .frames { gap:24px; } }
+</style>
+<main>
+  <header>
+    <p class="eyebrow">HAMMING CODE / STORYBOARD 02</p>
+    <h1>Finding the changed bit</h1>
+  </header>
+  <section class="frames" id="frames" aria-label="Six text-free storyboard frames"></section>
+  <details>
+    <summary>Motion notes</summary>
+    <ol>
+      <li>A row of black and white balls represents a message. One white ball changes to black during transmission. Both arrangements still look like possible messages. Black means 1 and white means 0; neither state is an empty slot.</li>
+      <li>Each of the seven transmitted positions receives a distinct, nonzero three-mark signature. A signature belongs to the position, independently of the color of its ball.</li>
+      <li>The signatures unfold into three check rows without moving their columns. Squares show participation; short dashes show non-participation. No calculation appears on screen.</li>
+      <li>Three auxiliary positions, marked underneath, can be adjusted independently to make all checks quiet. The encoded message is now ready to send.</li>
+      <li>Only the fifth ball changes from white to black. The first and third checks respond; their pattern matches the fifth position. The ball is highlighted only after that match. The check mechanism itself has not failed.</li>
+      <li>The highlighted ball stays in place and slowly fades from black to white. The gray ball in this still is a frozen transition, not a third data value. Once correction is complete, the checks go quiet and the auxiliary positions fade away. Message balls stay in their original columns; the vertical arrows below indicate extraction only, not a before/after correction comparison.</li>
+    </ol>
+    <p>This sequence assumes at most one changed bit. Titles and motion notes are review material outside the video frame.</p>
+  </details>
+  <footer>
+    <span>Static storyboard · No playback timeline</span>
+    <a href="../../Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/main.tex">Based on Kai Luo's Hamming code article</a>
+  </footer>
+</main>
+<script>
+  // The article's codeword, with a single error at position five for a black-to-white repair.
+  const codeword = [1,0,1,1,0,1,0];
+  const received = [1,0,1,1,1,1,0];
+  const message = [1,0,1,0];
+  const messagePositions = [2,4,5,6];
+  const parityPositions = [0,1,3];
+  const checks = [[0,0,0,1,1,1,1],[0,1,1,0,0,1,1],[1,0,1,0,1,0,1]];
+  const xs = [130,186,242,298,354,410,466];
+  const ys = [148,208,268];
+  const ink = 'var(--ink)', line = 'var(--line)', amber = 'var(--amber)';
+  const path = (d,color=line,width=1.5,extra='') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  function ball(x,y,value,{muted=false,aux=false,selected=false,transition=false}={}) {
+    return `<g opacity="${muted ? .18 : 1}">${selected?`<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${amber}" stroke-width="1.7"/>`:''}<circle cx="${x}" cy="${y}" r="17" fill="${transition?'var(--white)':value?'var(--black)':'var(--white)'}" stroke="${value&&!transition?'var(--black)':'#68706e'}" stroke-width="1.5"/>${transition?`<circle cx="${x}" cy="${y}" r="16.25" fill="var(--black)" opacity=".35"/>`:''}${aux?path(`M${x-9},${y+30}h18`,ink,2):''}</g>`;
+  }
+  function bitrow(values,y,positions=xs,options={}) {
+    return values.map((v,j)=>ball(positions[j],y,v,{aux:options.aux&&parityPositions.includes(j),muted:options.fade&&parityPositions.includes(j),selected:options.selected===j,transition:options.transition===j})).join('');
+  }
+  function marker(x,y,on,{signal=false,selected=false}={}) {
+    const fill = selected?amber:'var(--signature)';
+    if (signal) return `<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="${on?amber:'var(--surface)'}" stroke="${on?amber:'#b7c8cb'}" stroke-width="1.5"/>`;
+    return on ? `<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="${fill}"/>` : path(`M${x-4},${y}h8`, '#c3cecd',1.5);
+  }
+  function checkRows({outputs=null,selected=-1}={}) {
+    return checks.map((row,i)=>path(`M108,${ys[i]}H490`, '#e5e9e6',1) +
+      row.map((on,j)=>marker(xs[j],ys[i],on,{selected:j===selected})).join('') +
+      (outputs?path(`M504,${ys[i]}h18`,line)+marker(550,ys[i],outputs[i],{signal:true}):'')).join('');
+  }
+  function wrap(title,description,contents) {
+    return `<svg viewBox="0 0 600 360" role="img" aria-label="${title}. ${description}"><title>${title}</title><desc>${description}</desc>${contents}</svg>`;
+  }
+  const frames = [
+    {
+      title:'A message changes',
+      description:'A row of four black and white balls is transmitted. Its second ball changes from white to black. Neither row identifies the error.',
+      draw:()=>bitrow(message,112,[216,272,328,384])+path('M300,159v34',line)+path('M295,188l5,5 5,-5',line)+bitrow([1,1,1,0],240,[216,272,328,384])
+    },
+    {
+      title:'Position signatures',
+      description:'Each of seven balls has a fixed three-mark position signature. All signatures are distinct and nonzero, independently of ball color.',
+      draw:()=>bitrow(codeword,76)+xs.map(x=>path(`M${x},111v20`,line)).join('')+
+        xs.map((x,j)=>`<rect x="${x-17}" y="148" width="34" height="116" rx="8" fill="var(--wash)"/>`+checks.map((row,i)=>marker(x,170+i*36,row[j])).join('')).join('')
+    },
+    {
+      title:'Check rows',
+      description:'Position signatures unfold into three horizontal check rows while the seven columns stay aligned. Squares mean participation; dashes mean non-participation.',
+      draw:()=>bitrow(codeword,66)+checkRows()
+    },
+    {
+      title:'A valid codeword',
+      description:'Three underlined auxiliary positions are adjusted so that all three check lights are off. Each auxiliary position belongs to exactly one check row.',
+      draw:()=>bitrow(codeword,66,xs,{aux:true})+checkRows({outputs:[0,0,0]})
+    },
+    {
+      title:'Locate the change',
+      description:'The fifth ball has changed from white to black. The first and third check lights respond. Their pattern matches the fifth position signature; only then is that ball highlighted.',
+      draw:()=>`<rect x="335" y="113" width="38" height="178" rx="9" fill="var(--amber-wash)"/>`+
+        bitrow(received,66,xs,{selected:4})+checkRows({outputs:[1,0,1],selected:4})+
+        path('M550,292v25H354v-16',amber,1.7)+path('M349,306l5,-5 5,5',amber,1.7)
+    },
+    {
+      title:'Restore in place',
+      description:'The fifth ball is shown halfway through an in-place fade from black to white; gray indicates motion, not a third data value. After correction, auxiliary positions fade away. Four vertical extraction arrows keep message balls in their original columns, with no sideways movement.',
+      draw:()=>bitrow(codeword,93,xs,{aux:true,fade:true,selected:4,transition:4})+
+        messagePositions.map(j=>path(`M${xs[j]},137V232`,line,1.5)+path(`M${xs[j]-4},228l4,4 4,-4`,line,1.5)).join('')+
+        bitrow(message,268,messagePositions.map(j=>xs[j]))
+    }
+  ];
+  document.getElementById('frames').innerHTML=frames.map((f,i)=>`<article aria-labelledby="frame-${i+1}"><div class="frame-heading"><span class="number">0${i+1}</span><h2 id="frame-${i+1}">${f.title}</h2></div><div class="stage">${wrap(f.title,f.description,f.draw())}</div></article>`).join('');
+</script>
+</html>
