@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {0.5ex plus 0.2ex}%
+  {0.2ex plus 0.1ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em plus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newenvironment{compacttable}
+  {\par\begingroup\centering}
+  {\par\endgroup}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\hypersetup{
+  pdftitle={Overview of Hamming Code and Hamming Ball},
+  pdfauthor={Kai Luo}
+}
+
+\begin{document}
+
+{\centering\LARGE\bfseries
+Overview of Hamming Code and Hamming Ball\par}
+\vspace{0.6em}
+
+% Example.
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}
+
+\section*{Example}
+
+When we want to transmit a message represented by a string of zeros and ones, a bit may change from $0$ to $1$, or from $1$ to $0$. Let us consider a basic case such that \textbf{at most one such bit flip}. If we want to correct an existing error, we can try to identify the position of the bit that flipped and flip that bit again to correct the error. Hamming codes introduce \textbf{check bits} to make this position identifiable.
+
+For a seven-bit transmitted word, we number the positions $1,2,\ldots,7$. Computers represent and process binary data, so we also write these position numbers in binary:
+\begin{compacttable}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Position & $1_{10}$ & $2_{10}$ & $3_{10}$ & $4_{10}$ & $5_{10}$ & $6_{10}$ & $7_{10}$\\
+Binary label & $001_2$ & $010_2$ & $011_2$ & $100_2$ & $101_2$ & $110_2$ & $111_2$\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+
+These labels identify positions, not the bit values stored there. The three binary digits have place values $2^2,2^1,2^0$; for example,
+\[
+  011_2=0\cdot2^2+1\cdot2^1+1\cdot2^0=3_{10}.
+\]
+Since position numbering starts at $1$, we can use $000_2$ that represent $0_{10}$, for the case of \textbf{no error}.
+
+In this example, we want to distinguish eight cases: seven possible error positions and no error. Therefore, we construct three checks that gives the three digits of the error position \textbf{uniquely}.
+
+At the same time, over $\mathbb F_2$, we have $1+1=0$. Thus, a sum of bits is $0$ when the number of ones is even, and $1$ when it is odd. A bit flip increases or decreases this count by one, toggling the sum between $0$ and $1$. This is the property used for the \textbf{parity check}.
+
+To recover each digit of the position label, we sum the bits at positions whose labels have \textbf{1 in that digit}:
+\begin{compacttable}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check bit locations & Included positions\\
+\midrule
+First digit, place value $4$
+  & $4_{10}\ (\mathbf{1}00_2),\quad5_{10}\ (\mathbf{1}01_2),\quad6_{10}\ (\mathbf{1}10_2),\quad7_{10}\ (\mathbf{1}11_2)$\\
+Second digit, place value $2$
+  & $2_{10}\ (0\mathbf{1}0_2),\quad3_{10}\ (0\mathbf{1}1_2),\quad6_{10}\ (1\mathbf{1}0_2),\quad7_{10}\ (1\mathbf{1}1_2)$\\
+Third digit, place value $1$
+  & $1_{10}\ (00\mathbf{1}_2),\quad3_{10}\ (01\mathbf{1}_2),\quad5_{10}\ (10\mathbf{1}_2),\quad7_{10}\ (11\mathbf{1}_2)$\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+
+It is important to note that before transmission, \textbf{we choose the check bits so that all three sums are $0$} because we use $000_2$ to represent no error case. Positions $1,2,4$ each belong to only one group, so using them as check positions allows us to adjust the three sums(parity checks) separately. And we let positions $3,5,6,7$ carry the information.
+
+For example, let us place the information $1010$ in these four positions:
+\[
+  (\square,\square,1,\square,0,1,0).
+\]
+Following the same group order as above, fill each check position so that
+its group's sum is $0$ in $\mathbb F_2$:
+\begin{compacttable}
+\begin{tabular}{@{}lclc@{}}
+\toprule
+Check bit position & Included positions & Required sum in $\mathbb F_2$ & Check bit value\\
+\midrule
+$4_{10}\ (100_2)$ & $4,5,6,7$ & $\square+0+1+0=0$ & $1$\\
+$2_{10}\ (010_2)$ & $2,3,6,7$ & $\square+1+1+0=0$ & $0$\\
+$1_{10}\ (001_2)$ & $1,3,5,7$ & $\square+1+0+0=0$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+Placing these check bits into positions $4,2,1$, respectively, gives the
+transmitted word:
+\[
+  1011010.
+\]
+
+\clearpage
+
+If there is an error in the third bit, what we receive changed:
+\[
+  10\mathbf{1}1010\;\longrightarrow\;10\mathbf{0}1010.
+\]
+By checking the groups of sums from top to bottom as the table above, we obtain:
+\[
+  \text{numbers of ones: }(2,1,1)
+  \quad\longrightarrow\quad
+  \text{sums in }\mathbb F_2:(0,1,1).
+\]
+
+The first sum remains $0$, so the error lies outside the first group. The other two sums become $1$, so the error lies in both remaining groups. Its position label therefore has first digit $0$ and last two digits $1$. The unique error label is \textbf{$011_2=3$}. After flipping the third bit back, we can then read positions $3,5,6,7$ to get the original information \textbf{1010}.
+
+% Generalization: extend the example to any positive information length.
+\section*{Generalization}
+
+The preceding example uses four information bits and three check bits. We now consider any $k\ge1$ information bits, while continuing to correct at most one bit flip. Adding $r$ check bits gives a transmitted word of length $n=k+r$. We want to distinguish $n$ possible error positions and one no-error case, so there are $n+1$ cases in total. An $r$-bit binary address has at most $2^r$ possible values. Therefore, to ensure that each case has a unique label, we need $n$,$k$,$r$ satisfying:
+\[
+  \boxed{2^r\ge n+1=k+r+1.}
+\]
+To minimize transmitted word length, we choose the smallest integer $r$ satisfying this condition.
+
+As in the example, we write the position numbers $1,\ldots,n$ using $r$ binary digits and choose the positions whose labels contain exactly one $1$
+as check positions:
+\begin{compacttable}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Check position & $1$ & $2$ & $\cdots$ & $2^{r-1}$\\
+$r$-bit binary label & $00\cdots01$ & $00\cdots10$ & $\cdots$ & $10\cdots00$\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+Each check position belongs to exactly one checking group, allowing the group sums to be adjusted separately.
+
+Then we can place the information bits in the remaining positions in order. If the information bits in checking group $i$ sum to $a_i$,
+and its check bit has value $b_i$, we need $a_i$ and $b_i$ to satisfy the parity check:
+\[
+  b_i+a_i=0
+  \quad\Longrightarrow\quad
+  b_i=a_i,
+\]
+since $a_i+a_i=0$ over $\mathbb F_2$. This extends the check-bit calculation
+in the example to arbitrary information length $k$.
+
+We can now express these checks as matrix multiplication. Let
+$c=(c_1,\ldots,c_n)^{\mathsf T}$
+represent the \textbf{transmitted word}, where $c_j$ is the bit stored at
+position $j$. In the preceding example, $c=(1,0,1,1,0,1,0)^{\mathsf T}$.
+
+Let the binary label of position $j$ be a vector column $h_j$, and arrange these
+columns in position order:
+$H=\begin{pmatrix}h_1&h_2&\cdots&h_n\end{pmatrix}$.
+For the seven positions in the example,
+\[
+  Hc=
+  \begin{pmatrix}
+    0&0&0&1&1&1&1\\
+    0&1&1&0&0&1&1\\
+    1&0&1&0&1&0&1
+  \end{pmatrix}
+  \begin{pmatrix}
+    c_1\\c_2\\c_3\\c_4\\c_5\\c_6\\c_7
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    c_4+c_5+c_6+c_7\\
+    c_2+c_3+c_6+c_7\\
+    c_1+c_3+c_5+c_7
+  \end{pmatrix}.
+\]
+The first row of right-hand side sums the positions whose labels have first digit $1$. The second and third rows do the same for their corresponding digits. These are exactly the three groups in the example's table. In general, $Hc$ gives all $r$ check results. Choosing the check bits as above ensures $Hc=0$.
+
+\clearpage
+
+Now consider an error. Over $\mathbb F_2$, adding $0$ leaves a bit unchanged, while adding $1$ flips it:
+\[
+  0+\mathbf1=1,\qquad 1+\mathbf1=0.
+\]
+A flip at position $j$ therefore gives $y=c+e_j$, where $y$ is the received word and $e_j$ has $1$ in position $j$ and $0$ elsewhere to represent the error. Matrix multiplication then gives:
+\[
+  He_j=
+  \begin{pmatrix}h_1&\cdots&h_j&\cdots&h_n\end{pmatrix}
+  \begin{pmatrix}0&\cdots&\mathbf1&\cdots&0\end{pmatrix}^{\mathsf T}
+  =h_j.
+\]
+Only column $j$ is multiplied by $1$; every other column is multiplied by $0$. The result is therefore the column vector $h_j$, the binary label of the error position.
+
+By linearity,
+\[
+  \boxed{
+    Hy=H(c+e_j)
+      =\underbrace{Hc}_{0}+\underbrace{He_j}_{h_j}
+      =h_j.
+  }
+\]
+Thus, no error gives check results $0$, while an error at position $j$ gives $h_j$. 
+
+Once the error position(if any) is identified, adding $e_j$ again restores the transmitted word:
+\[
+  y+e_j=c+e_j+e_j=c.
+\]
+Finally, we can read the information positions in order to recover the original $k$ information bits. 
+This construction describes how Hamming codes encode information and correct a single bit flip.
+
+% Promotion: describe correction through distances and balls.
+\section*{Promotion}
+
+\begingroup
+\renewcommand{\arraystretch}{1.0}
+
+The preceding construction recovers the same transmitted word $c$ from the unchanged word and from every word obtained by flipping one bit. The possible received words are $c,c+e_1,\ldots,c+e_n$. They differ from $c$ in zero or one position. To describe such difference, we can count how many corresponding entries differ between the two words. For words
+$c$ and $y$ of the same length $n$, we then define their \textbf{Hamming distance} by
+\[
+  d_H(c,y)=\bigl|\{j:c_j\ne y_j\}\bigr|.
+\]
+The simplest case is $c=y$. Then $c_j=y_j$ for every position $j$, so no positions differ and so $d_H(c,y)=0$.
+
+Using $c=1011010$ from the example:
+\begin{compacttable}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Received word $y$ & Positions differing from $c$ & $d_H(c,y)$\\
+\midrule
+$1011010$ & None & $0$\\
+$10\textbf{0}1010$ & $3$ & $1$\\
+$10\textbf{0}1\textbf{1}10$ & $3,5$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+Thus, changes in at most $t$ positions can be expressed as $d_H(c,y)\le t$. The Hamming construction in the preceding pages ensures correction for \textbf{$t=1$}: at most one position changes.
+
+Then, by collecting $c$ itself and all words $y$ whose Hamming distance from $c$
+is at most $t$ into a set, we can express the possible received words as:
+\[
+  B_H(c,t)=\{y:d_H(c,y)\le t\}.
+\]
+This set is called the \textbf{Hamming ball} with center $c$ and radius $t$. It contains every possible received word when transmission changes at most $t$ positions of $c$. For exaple, for the Hamming code, $B_H(c,1)=\{c,c+e_1,\ldots,c+e_n\}$. The preceding correction process can therefore be expressed as
+\[
+  y\in B_H(c,1)
+  \quad\longrightarrow\quad c
+  \quad\longrightarrow\quad\text{original information}.
+\]
+
+\clearpage
+
+To ensure unique recovery, consider two distinct transmitted words $c$ and $c'$ representing different information. If $y\in B_H(c,t)\cap B_H(c',t)$, then the same received word $y$ could have originated from either $c$ or $c'$.The receiver could not uniquely determine which to recover. Thus, balls around distinct transmitted words must be disjoint to ensure unique recovery.
+
+If such a common received word existed, the triangle inequality would give
+\[
+  d_H(c,c')\le d_H(c,y)+d_H(y,c')\le 2t.
+\]
+Consequently, requiring
+\[
+  \boxed{d_H(c,c')\ge 2t+1}
+\]
+for every pair of distinct transmitted words to ensures unique recovery. 
+
+Hence, for example,
+\[
+  \begin{aligned}
+    \text{Correction of at most one changed position(Hamming code)}
+      &:\quad\text{separation at least }3,\\
+    \text{Correction of at most two changed positions}
+      &:\quad\text{separation at least }5.
+  \end{aligned}
+\]
+To construct a correction method in another information space, we can use the same construction ideas of distance and ball. First, we specify the information space and allowed errors. Then, we choose how to measure differences, and determine the possible received regions. After that, we design the encoding and recovery rules to match these choices.
+
+\begin{compacttable}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}
+                  >{\raggedright\arraybackslash}p{0.28\linewidth}
+                  >{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+Information space and allowed errors & How differences are measured & Possible received region\\
+\midrule
+Binary space $\mathbb F_2^n$: at most $t$ bit flips
+  & Hamming distance & $B_H(c,t)$\\
+Nonbinary space $\mathbb F_q^n$: at most $t$ symbol changes
+  & Hamming distance & $B_H(c,t)$\\
+Real space $\mathbb R^n$: $c\in U$, with error $e\in U^\perp$
+  & Hamming distance in a fixed orthonormal basis
+  & The affine subspace $c+U^\perp$\\
+Complex space $\mathbb C^n$: bounded perturbations
+  & Distance induced by a complex inner product
+  & A ball under this distance; recovery is not developed here\\
+\bottomrule
+\end{tabular}
+\end{compacttable}
+
+For example, in real space, we can assign each message a distinct vector $c$ in a known subspace $U$, and propose that the error $e$ to lie in $U^\perp$. Let $y=c+e$, orthogonal projection onto $U$ gives
+\[
+  P_Uy
+  =P_U(c+e)
+  =\underbrace{P_Uc}_{c}
+   +\underbrace{P_Ue}_{0}
+  =c.
+\]
+Since
+\[
+  \mathbb R^n=U\oplus U^\perp,
+\]
+each received vector has a unique signal component and a unique orthogonal error component. The regions $c+U^\perp$ associated with distinct $c\in U$ are therefore disjoint, allowing projection to recover the unique transmitted vector and its associated information. However, it is worth noting that the recovery depends on the error lying in $U^\perp$.
+
+Overall, the main intuition is that: unique recovery requires each received result, within the specified error model, to determine exactly one original message, together with a rule for recovering it.
+\par
+\endgroup
+
+\end{document}

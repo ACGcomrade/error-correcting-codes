@@ -32,6 +32,4 @@ In an experiment, NASA sent a digital *Mona Lisa* from Earth to the Lunar Reconn
 
 1. **[Hamming Code and How to Extend the Concept of Correction to Other Fields](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields.pdf)** — Kai Luo.
 
-   [Read the paper](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields.pdf) · [LaTeX source](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/main.tex)
-
-   [Visualization](https://acgcomrade.github.io/error-correcting-codes/hamming-algebra/) — A Hamming code animation, a Hamming distance and ball diagram, and an extension animation illustrating correction with disjoint regions.
+   [Read the paper](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields.pdf) · [Brief Overview](Overview_of_Hamming_Code_and_Hamming_Ball/Overview_of_Hamming_Code_and_Hamming_Ball.pdf) · [LaTeX source](Hamming_Code_and_How_to_Extend_the_Concept_of_Correction_to_Other_Fields/main.tex) · [Visualization](https://acgcomrade.github.io/error-correcting-codes/hamming-algebra/)
