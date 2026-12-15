@@ -26,14 +26,11 @@
 
 \section{Introduction}
 
-When we sends a message, we always want the receiver can interpret the message correctly. This idea is also true for researchers conducting computational experiments. They want the computer to correctly receive the information they send. Hamming at Bell Labs was one of them.
+Richard Hamming described how a Bell Labs computer could detect a fault and leave an overnight calculation unfinished~\cite[pp.~147--148]{hamming1950}. Could the machine correct the error on its own? So that unfinished calculations could be completed without human intervention.
 
-Hamming's work was motivated by the need for reliable computation.
-In his 1950 paper, he describes how relay failures could interrupt
-unattended computations even when detected, motivating the step
-from error detection to error correction~\cite[pp.~147--148]{hamming1950}.
+Let us consider two ways to add three bits to a four-bit message. A fixed prefix $101$ leaves a flip in the data undetected. The Hamming $(7,4)$ code can correct any single flip in the seven bits. However, what makes the same amount of redundancy so much more useful?
 
-In this tutorial, we use linear algebra to construct a binary Hamming code.
+For a single bit flip, locating the error is enough to undo it. Below, we will use linear algebra to explain how we locate the flip and Hamming balls to explain when recovery is unique.
 
 \section{Message}
 
@@ -870,11 +867,15 @@ E(m)
 m.
 \]
 
-This produces a general logic for us to design correction codes in other fields with their own distance or rules to identify differences between codewords.
-
 \section{Conclusion}
 
-Overall, this is how we can construct Hamming code by using the knowledge of linear algebra. Although it is not how Hamming construct Hamming code in his original paper, such work above produces a system that allows us to further develop Hamming code base on what we have. At the same time, using such idea, we better generalize the geometric concepts, Hamming distance and Hamming ball, to help us to construct other correction codes over the desired field. 
+Adding the fixed prefix $101$ leaves the Hamming distance between messages unchanged. In the Hamming $(7,4)$ code, we choose the three checks so that each position produces a distinct pattern of failed checks when flipped. Geometrically, distinct codewords differ in at least three positions, so their radius-one balls are disjoint.
+
+The same reasoning helps us protect a satellite image on its way to Earth. NASA's Aqua satellite used a Reed--Solomon $(255,223)$ code for its direct broadcast~\cite{aqua}. Each coordinate is now a byte in $\mathbb F_{256}$. Distinct codewords differ in at least $33$ byte positions~\cite[p.~18]{wong1977}. Since $33>2\cdot16$, the ground station can recover the original block whenever at most $16$ bytes in that codeword change.
+
+What if the camera records a pixel incorrectly? Suppose we take three readings of a pixel whose intensity stays constant, and at most one reading is corrupted. Any two distinct triples of the form $(a,a,a)$ differ in all three positions. Their radius-one balls are disjoint, so the two matching readings determine the intensity. However, if the scene changes, the same rule may not work.
+
+In addition, \textbf{could two different originals produce the same observation under the allowed errors?} If so, no decoder can always recover correctly. Thus, we need to add redundancy before transmission or seek another measurement of the scene for reliable recovery.
 
 Thank you for taking the time to read my work. I hope it gave you some new insights.
 
@@ -889,6 +890,18 @@ R.~W.~Hamming,
 vol.~29, no.~2, pp.~147--160, April 1950.
 \href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}
 {doi:10.1002/j.1538-7305.1950.tb00463.x}.
+
+\bibitem{aqua}
+NASA Goddard Space Flight Center,
+\href{https://directreadout.sci.gsfc.nasa.gov/aqua_documents/IDD_Aqua-DB.pdf\#page=14}
+{\emph{Interface Description Document for EOS Aqua X-Band Direct Broadcast}},
+GSFC 422-11-19-11, \S3.2.1.1, June 2002.
+
+\bibitem{wong1977}
+J.~S.~L.~Wong et al.,
+\href{https://ntrs.nasa.gov/api/citations/19770026931/downloads/19770026931.pdf?attachment=true\#page=26}
+{\emph{Review of Finite Fields: Applications to Discrete Fourier Transforms and Reed--Solomon Coding}},
+JPL Publication 77-23, 1977.
 
 \end{thebibliography}
 

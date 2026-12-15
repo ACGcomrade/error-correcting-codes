@@ -1,1 +1,11 @@
 .DS_Store
+
+# LaTeX and latexmk build files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex
+*.synctex.gz
+*.synctex.gz(busy)

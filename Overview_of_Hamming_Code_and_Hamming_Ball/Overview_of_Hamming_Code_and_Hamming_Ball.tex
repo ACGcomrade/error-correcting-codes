@@ -19,8 +19,8 @@
 \setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.12}
 \newenvironment{compacttable}
-  {\par\begingroup\centering}
-  {\par\endgroup}
+  {\par\addvspace{1.5pt}\begingroup\centering}
+  {\par\endgroup\addvspace{1.5pt}}
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
@@ -30,6 +30,13 @@
   pdfauthor={Kai Luo}
 }
 
+% Use the same space above and below each display, even after a short line.
+\newcommand{\displaygap}[1]{%
+  \setlength{\abovedisplayskip}{#1 plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{\abovedisplayskip}%
+  \setlength{\abovedisplayshortskip}{\abovedisplayskip}%
+  \setlength{\belowdisplayshortskip}{\abovedisplayskip}}
+
 \begin{document}
 
 {\centering\LARGE\bfseries
@@ -37,10 +44,9 @@ Overview of Hamming Code and Hamming Ball\par}
 \vspace{0.6em}
 
 % Example.
-\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
-\setlength{\abovedisplayshortskip}{4pt plus 1pt}
-\setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}
+\displaygap{7pt}
+
+A computer can detect a fault and leave a calculation unfinished. This led Richard Hamming to think about how a machine might correct an error on its own. \textbf{What extra information would let us recover a message without asking for another copy?}
 
 \section*{Example}
 
@@ -66,7 +72,7 @@ In this example, we want to distinguish eight cases: seven possible error positi
 
 At the same time, over $\mathbb F_2$, we have $1+1=0$. Thus, a sum of bits is $0$ when the number of ones is even, and $1$ when it is odd. A bit flip increases or decreases this count by one, toggling the sum between $0$ and $1$. This is the property used for the \textbf{parity check}.
 
-To recover each digit of the position label, we sum the bits at positions whose labels have \textbf{1 in that digit}:
+To recover each digit of the position label, we sum the bits at positions whose labels have \textbf{1~in~that~digit}:
 \begin{compacttable}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -155,8 +161,8 @@ in the example to arbitrary information length $k$.
 
 We can now express these checks as matrix multiplication. Let
 $c=(c_1,\ldots,c_n)^{\mathsf T}$
-represent the \textbf{transmitted word}, where $c_j$ is the bit stored at
-position $j$. In the preceding example, $c=(1,0,1,1,0,1,0)^{\mathsf T}$.
+represent the \textbf{\mbox{transmitted word}}, where $c_j$ is the bit stored at
+position $j$. In the preceding example, \mbox{$c=(1,0,1,1,0,1,0)^{\mathsf T}$}.
 
 Let the binary label of position $j$ be a vector column $h_j$, and arrange these
 columns in position order:
@@ -182,6 +188,8 @@ For the seven positions in the example,
 The first row of right-hand side sums the positions whose labels have first digit $1$. The second and third rows do the same for their corresponding digits. These are exactly the three groups in the example's table. In general, $Hc$ gives all $r$ check results. Choosing the check bits as above ensures $Hc=0$.
 
 \clearpage
+\displaygap{9.5pt}
+\setlength{\parskip}{6.5pt plus 1pt}
 
 Now consider an error. Over $\mathbb F_2$, adding $0$ leaves a bit unchanged, while adding $1$ flips it:
 \[
@@ -217,7 +225,7 @@ This construction describes how Hamming codes encode information and correct a s
 \section*{Promotion}
 
 \begingroup
-\renewcommand{\arraystretch}{1.0}
+\renewcommand{\arraystretch}{1.16}
 
 The preceding construction recovers the same transmitted word $c$ from the unchanged word and from every word obtained by flipping one bit. The possible received words are $c,c+e_1,\ldots,c+e_n$. They differ from $c$ in zero or one position. To describe such difference, we can count how many corresponding entries differ between the two words. For words
 $c$ and $y$ of the same length $n$, we then define their \textbf{Hamming distance} by
@@ -254,51 +262,38 @@ This set is called the \textbf{Hamming ball} with center $c$ and radius $t$. It 
 
 \clearpage
 
-To ensure unique recovery, consider two distinct transmitted words $c$ and $c'$ representing different information. If $y\in B_H(c,t)\cap B_H(c',t)$, then the same received word $y$ could have originated from either $c$ or $c'$.The receiver could not uniquely determine which to recover. Thus, balls around distinct transmitted words must be disjoint to ensure unique recovery.
-
-If such a common received word existed, the triangle inequality would give
+If a word $y$ lies in the Hamming balls of radius $t$ around two distinct codewords $c$ and $c'$, either could have been sent. In that case the triangle inequality gives
 \[
   d_H(c,c')\le d_H(c,y)+d_H(y,c')\le 2t.
 \]
-Consequently, requiring
+To correct up to $t$ errors, we choose codewords far enough apart that their balls cannot overlap.
 \[
   \boxed{d_H(c,c')\ge 2t+1}
-\]
-for every pair of distinct transmitted words to ensures unique recovery. 
-
-Hence, for example,
-\[
+  \qquad
   \begin{aligned}
-    \text{Correction of at most one changed position(Hamming code)}
-      &:\quad\text{separation at least }3,\\
-    \text{Correction of at most two changed positions}
-      &:\quad\text{separation at least }5.
+  \text{One error} &\quad\text{requires a distance of at least }3.\\
+  \text{Two errors} &\quad\text{require a distance of at least }5.
   \end{aligned}
 \]
 To construct a correction method in another information space, we can use the same construction ideas of distance and ball. First, we specify the information space and allowed errors. Then, we choose how to measure differences, and determine the possible received regions. After that, we design the encoding and recovery rules to match these choices.
 
-\begin{compacttable}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}
-                  >{\raggedright\arraybackslash}p{0.28\linewidth}
-                  >{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+{\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Information space and allowed errors & How differences are measured & Possible received region\\
+\textbf{Space and allowed errors} & \textbf{Geometry of the error model} & \textbf{Possible observations}\\
 \midrule
-Binary space $\mathbb F_2^n$: at most $t$ bit flips
-  & Hamming distance & $B_H(c,t)$\\
-Nonbinary space $\mathbb F_q^n$: at most $t$ symbol changes
-  & Hamming distance & $B_H(c,t)$\\
-Real space $\mathbb R^n$: $c\in U$, with error $e\in U^\perp$
-  & Hamming distance in a fixed orthonormal basis
-  & The affine subspace $c+U^\perp$\\
-Complex space $\mathbb C^n$: bounded perturbations
-  & Distance induced by a complex inner product
-  & A ball under this distance; recovery is not developed here\\
+Binary $\mathbb F_2^n$, up to $t$ bit flips & Hamming distance in bits & $B_H(c,t)$\\
+Nonbinary $\mathbb F_q^n$, up to $t$ symbol changes & Hamming distance in symbols & $B_H(c,t)$\\
+Real $\mathbb R^n$, $c\in U$ and $e\in U^\perp$ & Orthogonality to $U$ & $c+U^\perp$\\
+Complex $\mathbb C^n$, $\|e\|\le \varepsilon$ & Distance from the inner product & $\{y:\|y-c\|\le\varepsilon\}$\\
 \bottomrule
-\end{tabular}
-\end{compacttable}
+\end{tabular*}\par}
 
-For example, in real space, we can assign each message a distinct vector $c$ in a known subspace $U$, and propose that the error $e$ to lie in $U^\perp$. Let $y=c+e$, orthogonal projection onto $U$ gives
+Now suppose two sensors measure the brightness of the same pixel and their errors are equal and \mbox{opposite}. The pair of true readings lies on the line $U=\operatorname{span}\{(1,1)\}$ and the error lies in $U^\perp$. For~instance,
+\[
+  (12,8)=(10,10)+(2,-2).
+\]
+Averaging recovers the intensity $10$. In general, for $y=c+e$ with $c\in U$ and $e\in U^\perp$, orthogonal projection gives
 \[
   P_Uy
   =P_U(c+e)
@@ -306,14 +301,32 @@ For example, in real space, we can assign each message a distinct vector $c$ in 
    +\underbrace{P_Ue}_{0}
   =c.
 \]
-Since
-\[
-  \mathbb R^n=U\oplus U^\perp,
-\]
-each received vector has a unique signal component and a unique orthogonal error component. The regions $c+U^\perp$ associated with distinct $c\in U$ are therefore disjoint, allowing projection to recover the unique transmitted vector and its associated information. However, it is worth noting that the recovery depends on the error lying in $U^\perp$.
+Since $\mathbb R^n=U\oplus U^\perp$, the regions $c+U^\perp$ for distinct $c\in U$ are disjoint. If both sensors share a bias, however, averaging preserves it. For example, readings of $(12,12)$ could mean a true intensity of $12$ or an intensity of $10$ with a shared bias of $+2$.
 
-Overall, the main intuition is that: unique recovery requires each received result, within the specified error model, to determine exactly one original message, together with a rule for recovering it.
+% Applications of error correction.
+\medskip
+The same principle of error correction can be extended to various fields by considering the types of errors that may occur and designing the corresponding encoding and recovery methods.
+In computer engineering, extended Hamming codes help correct bit flips in memory~\cite{memory}.
+In digital audio, compact discs use Reed--Solomon codes together with interleaving to recover data affected by scratches~\cite{audio}.
+In satellite communication, Reed--Solomon codes allow ground stations to recover image data corrupted during transmission~\cite{aqua}.
+Although the sources of errors differ, these applications share a common idea: introducing sufficient additional information to make the original information uniquely recoverable under the assumed error conditions.
 \par
 \endgroup
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{memory}
+AMD. \href{https://docs.amd.com/r/en-US/am007-versal-memory/Built-in-Error-Correction}{Built-in Error Correction}.\newline
+\emph{Versal Adaptive SoC Memory Resources Architecture Manual}, AM007.
+
+\bibitem{audio}
+Clover Systems. \href{https://tile.loc.gov/storage-services/master/mbrs/recording_preservation/manuals/Clover\%20Systems\%20QA-101\%20Compact\%20Disc\%20Analyzer\%204.0.pdf\#page=22}{CIRC Error Correction}.\newline
+\emph{QA-101 Compact Disc Analyzer Instruction Manual}, p.~17.
+
+\bibitem{aqua}
+NASA Goddard Space Flight Center. \href{https://studylib.net/doc/25736607/idd-aqua-db}{Reed--Solomon Coding}.\newline
+\emph{Interface Description Document for EOS Aqua X-Band Direct Broadcast},\newline
+GSFC~422-11-19-11, \S\,3.2.1.1, June 2002.
+\end{thebibliography}
 
 \end{document}
